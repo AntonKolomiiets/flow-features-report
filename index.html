@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Google Flow — нові фічі, польовий звіт</title>
+<style>
+  :root {
+    --bg: #fafafa;
+    --paper: #ffffff;
+    --ink: #1a1a1a;
+    --muted: #6b6b6b;
+    --line: #e4e4e4;
+    --accent: #c9522a;
+    --accent-soft: #fff1ec;
+    --code-bg: #f2f2f0;
+    --maxw: 720px;
+    --mediaw: 880px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.62;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* top nav */
+  .topnav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(250,250,250,0.92);
+    backdrop-filter: saturate(140%) blur(12px);
+    -webkit-backdrop-filter: saturate(140%) blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topnav-inner {
+    max-width: var(--mediaw);
+    margin: 0 auto;
+    padding: 14px 28px;
+    display: flex;
+    gap: 22px;
+    align-items: baseline;
+    flex-wrap: wrap;
+    font-size: 13px;
+  }
+  .topnav-title {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin-right: auto;
+  }
+  .topnav a {
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 120ms ease;
+    white-space: nowrap;
+  }
+  .topnav a:hover { color: var(--ink); }
+
+  /* article frame */
+  article {
+    max-width: var(--mediaw);
+    margin: 0 auto;
+    padding: 56px 28px 96px;
+  }
+  .prose, header.hero, .section-head, figcaption {
+    max-width: var(--maxw);
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* hero */
+  header.hero {
+    padding: 32px 0 56px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 48px;
+  }
+  .hero .kicker {
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 18px;
+    font-weight: 600;
+  }
+  h1 {
+    font-size: 42px;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    margin: 0 0 22px;
+    font-weight: 700;
+  }
+  .hero .lede {
+    font-size: 19px;
+    color: var(--muted);
+    margin: 0;
+    max-width: 620px;
+  }
+  .hero .meta {
+    margin-top: 28px;
+    font-size: 13px;
+    color: var(--muted);
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+  .hero .meta span::before {
+    content: "·";
+    margin-right: 18px;
+    color: var(--line);
+  }
+  .hero .meta span:first-child::before { content: none; margin: 0; }
+
+  /* section heading */
+  section { margin: 64px 0; scroll-margin-top: 80px; }
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    gap: 20px;
+    margin-bottom: 22px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .section-head .num {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    flex-shrink: 0;
+  }
+  h2 {
+    font-size: 26px;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    margin: 0;
+    font-weight: 700;
+  }
+
+  /* prose */
+  p { margin: 0 0 18px; }
+  .prose p:last-child { margin-bottom: 0; }
+  .prose strong { font-weight: 600; }
+  code, .inline-code {
+    background: var(--code-bg);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 0.92em;
+  }
+
+  /* media stage */
+  .media-block {
+    margin: 36px auto;
+    max-width: var(--mediaw);
+  }
+  figure {
+    margin: 0 0 28px;
+    padding: 0;
+  }
+  figure:last-child { margin-bottom: 0; }
+  figure img,
+  figure video {
+    display: block;
+    height: auto;
+    border-radius: 8px;
+    background: #0a0a0a;
+    border: 1px solid var(--line);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03), 0 12px 32px rgba(0,0,0,0.06);
+  }
+  figure video { width: 100%; }
+  figure img {
+    max-width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+    cursor: zoom-in;
+    background: var(--paper);
+  }
+  figcaption {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 10px;
+    line-height: 1.5;
+    max-width: var(--maxw);
+    margin-left: auto;
+    margin-right: auto;
+  }
+  figcaption::before {
+    content: "↳ ";
+    color: var(--accent);
+    margin-right: 4px;
+  }
+  .figlabel {
+    display: inline-block;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  /* vertical (9:16) — single, centered */
+  .media-block.center-vertical {
+    display: flex;
+    justify-content: center;
+  }
+  .media-block.center-vertical figure {
+    max-width: 360px;
+    width: 100%;
+  }
+
+  /* text on left, vertical video on right */
+  .content-row {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 44px;
+    align-items: start;
+    max-width: var(--mediaw);
+    margin: 28px auto;
+  }
+  .content-row > .prompt-block {
+    max-width: none;
+    margin: 0;
+    min-width: 0;
+  }
+  .content-row .prose {
+    max-width: none;
+    margin: 0;
+    min-width: 0;
+  }
+  .content-row .col-left {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .content-row .col-left .prompt-block {
+    max-width: none;
+    margin: 0;
+  }
+  .content-row .media-side { min-width: 0; }
+  .content-row .media-side figure {
+    margin: 0;
+    max-width: 340px;
+  }
+  .content-row .media-side figcaption {
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  /* vertical pair — before/after side by side */
+  .media-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    max-width: 760px;
+    margin: 36px auto;
+    align-items: start;
+  }
+  .media-pair figure { margin: 0; max-width: 360px; justify-self: center; width: 100%; }
+
+  /* horizontal pair — two screenshots side by side */
+  .screens-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    max-width: var(--mediaw);
+    margin: 36px auto;
+    align-items: start;
+  }
+  .screens-pair figure { margin: 0; }
+
+  /* placeholder when file missing */
+  figure.empty img,
+  figure.empty video { display: none; }
+  figure.empty .placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: var(--accent-soft);
+    border: 1px dashed var(--accent);
+    border-radius: 8px;
+    color: var(--accent);
+    font-size: 13px;
+    text-align: center;
+    padding: 24px;
+  }
+  figure .placeholder { display: none; }
+  figure.empty .placeholder code {
+    background: rgba(201,82,42,0.08);
+    color: var(--accent);
+    font-size: 12px;
+  }
+
+  /* prompt block */
+  .prompt-block {
+    margin: 28px auto;
+    max-width: var(--maxw);
+    background: #161616;
+    color: #e6e6e6;
+    border-radius: 8px;
+    border-left: 3px solid var(--accent);
+    padding: 22px 26px;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+  }
+  .prompt-block .prompt-label {
+    display: block;
+    font-family: ui-sans-serif, -apple-system, sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #ff8a5b;
+    margin-bottom: 14px;
+    font-weight: 600;
+  }
+  .prompt-block .quoted {
+    color: #f5b487;
+    display: block;
+    margin: 10px 0;
+    padding-left: 12px;
+    border-left: 2px solid rgba(255,138,91,0.35);
+  }
+
+  /* small centered media (for tiny UI captures) */
+  .media-block.center-small {
+    display: flex;
+    justify-content: center;
+  }
+  .media-block.center-small figure {
+    max-width: 500px;
+    width: 100%;
+  }
+
+  /* risk / takeaway block */
+  .pullquote {
+    margin: 48px auto;
+    padding: 24px 28px;
+    border-left: 3px solid var(--accent);
+    background: var(--accent-soft);
+    border-radius: 0 8px 8px 0;
+    max-width: var(--maxw);
+  }
+  .pullquote p { margin: 0; font-size: 17px; }
+  .pullquote .label {
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  /* footer */
+  footer.sources {
+    max-width: var(--maxw);
+    margin: 80px auto 0;
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--muted);
+  }
+  footer.sources h3 {
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink);
+    margin: 0 0 14px;
+    font-weight: 600;
+  }
+  footer.sources ul { margin: 0; padding: 0; list-style: none; }
+  footer.sources li { margin-bottom: 8px; line-height: 1.5; }
+  footer.sources a { color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; transition: border 120ms; }
+  footer.sources a:hover { border-bottom-color: var(--accent); }
+
+  /* lightbox */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(20,20,20,0.92);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    cursor: zoom-out;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img {
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: 4px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+  .lightbox-close {
+    position: absolute;
+    top: 24px;
+    right: 28px;
+    color: #fafafa;
+    font-size: 14px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-family: ui-monospace, monospace;
+  }
+
+  /* mobile */
+  @media (max-width: 680px) {
+    body { font-size: 16px; }
+    article { padding: 32px 20px 64px; }
+    h1 { font-size: 32px; }
+    h2 { font-size: 22px; }
+    .topnav-inner { padding: 12px 20px; gap: 14px; }
+    .topnav a:not(.topnav-title) { display: none; }
+    .section-head { flex-direction: column; gap: 4px; }
+    .media-pair { grid-template-columns: 1fr; max-width: 360px; gap: 28px; }
+    .screens-pair { grid-template-columns: 1fr; }
+    .content-row { grid-template-columns: 1fr; gap: 28px; }
+    .content-row .media-side figure { margin: 0 auto; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="topnav-inner">
+    <span class="topnav-title">Flow — польовий звіт</span>
+    <a href="#omni">01 Omni</a>
+    <a href="#ingredients">02 Ingredients</a>
+    <a href="#lite-vs-omni">03 Lite vs Omni</a>
+    <a href="#character">04 Character</a>
+    <a href="#agent">05 Agent</a>
+    <a href="#tools">06 Tools</a>
+  </div>
+</nav>
+
+<article>
+
+  <header class="hero">
+    <div class="kicker">Motion team · внутрішній звіт</div>
+    <h1>Google Flow: нові фічі, що тримається, що ламається</h1>
+    <p class="lede">Прогін основних нових можливостей Flow на наших креативах. Що працює зі старту, де обмеження моделі, як це лягає на пайплайн.</p>
+    <div class="meta">
+      <span>Anton Kolomiiets</span>
+      <span>OBRIO Motion</span>
+      <span>Травень 2026</span>
+    </div>
+  </header>
+
+  <section id="omni">
+    <div class="section-head"><span class="num">01 / 06</span><h2>Gemini Omni Translation</h2></div>
+    <div class="prose">
+      <p>Перше, що я спробував — переклад нашого креативу через Omni. Переклад відбувається, але є два обмеження. <strong>Перше:</strong> перекладені тексти виходять за межі кадру креативу — потрібен ручний фікс після експорту. <strong>Друге:</strong> відео має бути в межах 10 секунд. Якщо клип довший, модель намагається придумати, як би це відео було в 10 секундах, і відео псується.</p>
+    </div>
+    <div class="media-block media-pair">
+      <figure>
+        <span class="figlabel">Тест 1 · оригінал</span>
+        <video controls preload="metadata" src="media/01-omni-translation--before.mp4" playsinline></video>
+        <figcaption>Вхідний креатив до перекладу.</figcaption>
+      </figure>
+      <figure>
+        <span class="figlabel">Тест 1 · Omni переклад</span>
+        <video controls preload="metadata" src="media/01-omni-translation--after.mp4" playsinline></video>
+        <figcaption>Переклад текстових елементів через Omni — текст виходить за межі кадру.</figcaption>
+      </figure>
+    </div>
+
+    <div class="media-block media-pair">
+      <figure>
+        <span class="figlabel">Тест 2 · оригінал</span>
+        <video controls preload="metadata" src="media/01-omni-translation--v2-before.mp4" playsinline></video>
+        <figcaption>Інший вхідний креатив, англійською.</figcaption>
+      </figure>
+      <figure>
+        <span class="figlabel">Тест 2 · нім. + lip-sync</span>
+        <video controls preload="metadata" src="media/01-omni-translation--v2-after-german-lipsync.mp4" playsinline></video>
+        <figcaption>Переклад на німецьку з lip-sync — Omni підлаштовує рух губ під нову мову.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="ingredients">
+    <div class="section-head"><span class="num">02 / 06</span><h2>Frame-to-video + Veo 3.1 Lite (режим ingredients)</h2></div>
+    <div class="prose">
+      <p>Frame-to-video — те, що ми найчастіше використовували — з появою Veo 3.1 Lite по-новому засяяв у режимі ingredients. Він генерує непогані відео без характерного "Veo 3 look", створює консистентні сцени (особливо якщо надати референс), гарно компонує, і в цілому відео виходять непоганої якості.</p>
+    </div>
+    <div class="content-row">
+      <div class="prompt-block"><span class="prompt-label">Prompt · Veo 3.1 Lite (ingredients)</span>A UGC-style handheld video shot inside a car parked in a lot. Alex, a woman with curly brown hair in a cream sweater, looks directly into the camera. She says, "Hello, my name is Alex, I welcome you to this journey with me, text a test to proceed." Her expression is friendly but slightly quirky, occasionally showing a quick, dog-like tilt of the head or a brief bark-like sound as described in her profile. Natural sunlight coming through the car window.</div>
+      <div class="media-side">
+        <figure>
+          <video controls preload="metadata" src="media/02-ingredients--video.mp4" playsinline></video>
+          <figcaption>Veo 3.1 Lite, режим ingredients, референс character Alex.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="lite-vs-omni">
+    <div class="section-head"><span class="num">03 / 06</span><h2>Veo 3.1 Lite vs Omni Flash — коли що використовувати</h2></div>
+    <div class="prose">
+      <p>Omni Flash сприймає відео як інгредієнт — тобто з відео можна робити відео. Це дає можливість коригувати, едітити, змінювати готовий клип, і виходить доволі непогано. Але в усіх інших випадках я би все ж таки користувався Veo 3.1 Lite. По-перше, у Flow для неї є режим low priority за 0 кредитів. По-друге, консистентність при роботі з Character: у моєму прикладі жінка з чоловічим голосом коректно виходить на відео з Veo 3.1 Lite. Тобто коли треба згенерувати Character у різних сетингах, потім його варіювати, експортувати, імпортувати — це дуже зручно.</p>
+    </div>
+  </section>
+
+  <section id="character">
+    <div class="section-head"><span class="num">04 / 06</span><h2>Character Feature</h2></div>
+    <div class="prose">
+      <p>Character Feature заслуговує окремого розбору — це найбільший і найцікавіший новий блок у Flow. Логіка така: створюєш персонажа, задаєш йому голос, додаєш короткий опис, генеруєш декілька референсних зображень — і далі модель використовує їх як основу для всіх подальших відеогенерацій з цим Character'ом.</p>
+      <p>Створювати можна з нуля (Describe your character + Upload власних картинок) або стартувати з каталогу архетипів. Голос — теж або власний, або з каталогу. Створений персонаж доступен в межах вашого проєкту, але також із одного проєкта можна імпортувати персонажа в інший проєкт через <strong>Add from Project</strong>.</p>
+      <p>Character доступний для генерації в Omni Flash, Veo 3.1 Lite і Veo 3.1 Fast.</p>
+      <p>На Veo 3.1 Lite сама фіча працює дуже добре — ідентичність і голос тримаються по сценах. У моєму тесті я навмисно дав жіночому персонажу Alex чоловічий голос — спеціально, щоб перевірити модель на провокаційному кейсі. Lite справляється коректно й консистентно. Але є два обмеження на Extend. <strong>Перше:</strong> якщо продовжувати згенероване відео через Extend на тому ж Veo 3.1 Lite — унікальні voice і character traits не зберігаються. <strong>Друге:</strong> якщо додати Character під час Extend — він повертається сірим і фактично не підтримується. Продакшн-патерн з цього — кожну сцену з Character генеруємо з нуля, Extend для цих кейсів не використовуємо.</p>
+    </div>
+
+    <div class="media-block">
+      <figure>
+        <span class="figlabel">Character · builder + catalog</span>
+        <img src="media/04-character--builder-catalog.png" alt="Інтерфейс створення Character: каталог архетипів + поле Describe your character">
+        <figcaption>Каталог архетипів: The Familiar, The Eccentric, The Wicked, The Fantastical. Нижче — Describe your character, Upload, Add from Project.</figcaption>
+      </figure>
+    </div>
+
+    <div class="media-block">
+      <figure>
+        <span class="figlabel">Character · project library</span>
+        <img src="media/04-character--library.png" alt="Бібліотека Character'ів у проекті">
+        <figcaption>Project-level library: тайл для створення нового Character'а + збережений Alex.</figcaption>
+      </figure>
+    </div>
+
+    <div class="media-block screens-pair">
+      <figure>
+        <span class="figlabel">Character creation · 1</span>
+        <img src="media/04-character--creation-1.png" alt="Створення Character — крок 1">
+        <figcaption>Налаштування Character у Flow.</figcaption>
+      </figure>
+      <figure>
+        <span class="figlabel">Character creation · 2</span>
+        <img src="media/04-character--creation-2.png" alt="Створення Character — крок 2">
+        <figcaption>Той самий Character із заданим голосом і референсними зображеннями.</figcaption>
+      </figure>
+    </div>
+
+    <div class="media-block">
+      <figure>
+        <span class="figlabel">Extend · Character greyed out</span>
+        <img src="media/04-character-extend--gray.png" alt="Character у режимі Extend — сірий">
+        <figcaption>У режимі Extend опція Character стає сірою — додати не можна.</figcaption>
+      </figure>
+    </div>
+
+    <div class="media-block center-vertical">
+      <figure>
+        <video controls preload="metadata" src="media/04-character-extend--video.mp4" playsinline></video>
+        <figcaption>Extend на Veo 3.1 Lite — voice і character traits не переносяться.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="agent">
+    <div class="section-head"><span class="num">05 / 06</span><h2>Flow Agent</h2></div>
+
+    <div class="media-block">
+      <figure>
+        <span class="figlabel">Agent · interface</span>
+        <img src="media/05-agent--interface.png" alt="Flow Agent — інтерфейс">
+        <figcaption>Чат-вхід агента: аватарка референсу, Agent-токл, кнопки Agent Instructions і Settings.</figcaption>
+      </figure>
+    </div>
+
+    <div class="prose">
+      <p>З агентом я використовував Veo 3.1 Lite, оскільки у Flow вона безкоштовна. З поданим промптом агент адекватно розділив текст на частини і нагенерував достатню кількість відео, щоб покрити весь скрипт. Які виходять відео на виході — це окреме питання, але якщо погратись з агентом, дати більш адекватні інструкції й витратити трохи більше часу — діалоги можна виводити в напівавтоматичному режимі.</p>
+    </div>
+    <div class="content-row">
+      <div class="prompt-block"><span class="prompt-label">Prompt · Flow Agent (verbatim)</span>create a story with tis woman, where she in podcast studio scenation tells text:
+<span class="quoted">"Hi, my name is Alex. Eight months ago I was crying in this exact parking lot on my lunch break. Today I'm parked here by choice. Text TEST if you want to know what changed. So before I tell you what I do now — you need to know where I was. $47,000 in debt, working 60 hours a week, and my manager called me 'replaceable' to my face. The day I quit wasn't dramatic. I just sat in my car after a meeting, opened my banking app, and realized I had $84 to last me eleven days. Something had to give. A girl I barely knew from college posted something on her story. I almost scrolled past it. I'm so glad I didn't. That one message changed the next six months of my life."</span>
+i want you to create a scene first, then use that with chararcter to create enought video coverage to cover full text. midn that i use Veo 3.1 Light, so the cap on dutration for each section is 8 sec. will be great if you can generate video, check it for integrity and only then proceed. the woman have a male voice in chacrater selection to mess with model as a test if it could handle it. so use the best suited workflow for that. manually i was able to do it, and it pretty consistant</div>
+      <div class="media-side">
+        <figure>
+          <video controls preload="metadata" src="media/05-agent--video.mp4" playsinline></video>
+          <figcaption>Композит із 6 кліпів, які агент видав паралельно одним проходом. Без ретраїв і ручних правок — як вийшло з першого разу, для чесного демо.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="media-block screens-pair">
+      <figure>
+        <span class="figlabel">Agent · session history</span>
+        <img src="media/05-agent--session-history.png" alt="Flow Agent — історія сесій">
+        <figcaption>Історія сесій — можна повертатись до попередніх діалогів з агентом.</figcaption>
+      </figure>
+      <figure>
+        <span class="figlabel">Agent · custom instructions</span>
+        <img src="media/05-agent--instructions-tooltip.png" alt="Agent Instructions — кастомний system-prompt">
+        <figcaption>Agent Instructions — можна задати власний system-prompt рівня агента (стиль, обмеження, default-роль).</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="tools">
+    <div class="section-head"><span class="num">06 / 06</span><h2>Flow Tools</h2></div>
+    <div class="prose">
+      <p>Цю фічу я ще не тестував, але судячи з опису й прикладів — вона варта окремої уваги. Суть: будь-який пресет або мікроутиліту для Flow можна описати природною мовою, без коду, і запускати в один клік. Приклад з документації — <em>"tool that resizes any video to 9:16 while keeping the subjects centered"</em> — формулюєш логіку, отримуєш міні-інструмент. У публічній галереї вже є типові категорії: image editors з lo-fi фільтрами, автоматичні відеоресайзери, кастомні шейдери з glitch- і grain-ефектами на весь клип. З названих прикладів — <strong>pixelBento</strong> від László Gaal (lo-fi і glitch пост-процесинг), тули від Kat Zhang і metapuppet. Користуватись чужими тулами можуть усі Flow-юзери, створювати й реміксити — лише Google AI subscribers.</p>
+    </div>
+    <div class="media-block">
+      <figure>
+        <span class="figlabel">Tools · gallery</span>
+        <img src="media/06-tools--gallery.png" alt="Інтерфейс Flow Tools — галерея кастомних утиліт">
+        <figcaption>Галерея Flow Tools: Simple Sketch, Scene Explorer, Mockup, Image Editor, Shot Explorer, Mask Magic, Converge, Grid Architect.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <footer class="sources">
+    <h3>Джерела</h3>
+    <ul>
+      <li><a href="https://blog.google/innovation-and-ai/models-and-research/google-labs/flow-updates/" target="_blank" rel="noopener">New agents, mobile apps and Gemini Omni for Google Flow — Google Blog</a></li>
+      <li><a href="https://pasqualepillitteri.it/en/news/2944/google-flow-tools-custom-ai-workflows" target="_blank" rel="noopener">Google Flow Tools: Build Custom AI Workflows with Natural Language</a></li>
+      <li><a href="https://siliconangle.com/2026/05/19/google-flow-adds-agentic-brainstorming-precise-editing-tools-sharing-features/" target="_blank" rel="noopener">Google Flow adds agentic brainstorming, editing tools and sharing — SiliconANGLE</a></li>
+      <li><a href="https://wavespeed.ai/blog/posts/gemini-omni-flash-shipped-what-actually-launched/" target="_blank" rel="noopener">Gemini Omni Flash Shipped: 10-Second Video — WaveSpeed</a></li>
+      <li><a href="https://developers.googleblog.com/introducing-veo-3-1-and-new-creative-capabilities-in-the-gemini-api/" target="_blank" rel="noopener">Introducing Veo 3.1 — Google Developers Blog</a></li>
+      <li><a href="https://labs.google/fx/tools/flow" target="_blank" rel="noopener">Google Flow — Labs</a></li>
+    </ul>
+  </footer>
+
+</article>
+
+<div class="lightbox" id="lightbox" aria-hidden="true">
+  <span class="lightbox-close">[esc] close</span>
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<script>
+  // graceful fallback for missing media files
+  document.querySelectorAll('figure[data-media]').forEach(fig => {
+    const type = fig.dataset.media;
+    const el = fig.querySelector(type === 'image' ? 'img' : 'video');
+    if (!el) return;
+    const markEmpty = () => fig.classList.add('empty');
+    if (type === 'image') {
+      el.addEventListener('error', markEmpty);
+      if (el.complete && el.naturalWidth === 0) markEmpty();
+    } else {
+      el.addEventListener('error', markEmpty);
+      el.addEventListener('loadedmetadata', () => {
+        if (!el.videoWidth) markEmpty();
+      });
+      // some browsers fire error on <source>; also check after a tick
+      setTimeout(() => {
+        if (el.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) markEmpty();
+      }, 400);
+    }
+  });
+
+  // lightbox
+  const lb = document.getElementById('lightbox');
+  const lbImg = document.getElementById('lightbox-img');
+  document.querySelectorAll('figure img').forEach(img => {
+    img.addEventListener('click', () => {
+      lbImg.src = img.src;
+      lb.classList.add('open');
+      lb.setAttribute('aria-hidden', 'false');
+    });
+  });
+  lb.addEventListener('click', () => {
+    lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true');
+    lbImg.src = '';
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && lb.classList.contains('open')) {
+      lb.classList.remove('open');
+      lb.setAttribute('aria-hidden', 'true');
+      lbImg.src = '';
+    }
+  });
+</script>
+
+</body>
+</html>
